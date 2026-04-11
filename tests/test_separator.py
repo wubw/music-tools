@@ -18,3 +18,17 @@ def test_load_audio_file_not_found():
 
     with pytest.raises(FileNotFoundError):
         load_audio(Path("nonexistent.mp3"))
+
+
+def test_separate_returns_vocals_and_instrumental():
+    from separate_vocals.separator import separate
+
+    vocals, instrumental = separate(Path("tests/fixtures/test.mp3"))
+
+    # Both should be tensors with shape (channels, samples)
+    assert vocals.dim() == 2
+    assert instrumental.dim() == 2
+    assert vocals.shape[0] == 2  # stereo
+    assert instrumental.shape[0] == 2  # stereo
+    # Both should have same length
+    assert vocals.shape[1] == instrumental.shape[1]

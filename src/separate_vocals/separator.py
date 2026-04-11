@@ -5,6 +5,8 @@ from pathlib import Path
 import soundfile as sf
 import torch
 import torchaudio
+from demucs.pretrained import get_model
+from demucs.apply import apply_model
 
 
 def load_audio(file_path: Path) -> tuple[torch.Tensor, int]:
@@ -38,3 +40,41 @@ def load_audio(file_path: Path) -> tuple[torch.Tensor, int]:
         sr = 44100
 
     return audio, sr
+
+
+def separate(file_path: Path) -> tuple[torch.Tensor, torch.Tensor]:
+    """Separate vocals from instrumental.
+
+    Args:
+        file_path: Path to MP3 file
+
+    Returns:
+        Tuple of (vocals tensor, instrumental tensor)
+    """
+    audio, sr = load_audio(file_path)
+
+    # Load model
+    model = get_model("htdemucs")
+    model.cpu()
+    model.eval()
+
+    # Demucs expects (batch, channels, samples)
+    audio_batch = audio.unsqueeze(0)
+
+    # Run separation
+    with torch.no_grad():
+        sources = apply_model(model, audio_batch, device="cpu")
+
+    # sources shape: (batch, num_sources, channels, samples)
+    # htdemucs sources order: drums, bass, other, vocals
+    sources = sources[0]  # remove batch dim
+
+    drums = sources[0]
+    bass = sources[1]
+    other = sources[2]
+    vocals = sources[3]
+
+    # Combine non-vocal stems
+    instrumental = drums + bass + other
+
+    return vocals, instrumental
