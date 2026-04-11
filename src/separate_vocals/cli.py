@@ -4,6 +4,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from separate_vocals.separator import process_file
+
 
 def validate_input(input_path: Path) -> str | None:
     """Validate input file.
@@ -69,3 +71,40 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
 
     return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Main entry point.
+
+    Args:
+        argv: Command-line arguments
+
+    Returns:
+        Exit code (0=success, 1=input error, 2=processing error)
+    """
+    args = parse_args(argv)
+
+    # Validate input
+    error = validate_input(args.input)
+    if error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    # Process
+    try:
+        process_file(
+            input_path=args.input,
+            output_dir=args.output,
+            vocals_only=args.vocals_only,
+            instrumental_only=args.instrumental_only,
+            verbose=args.verbose,
+        )
+    except Exception as e:
+        print(f"Error during separation: {e}", file=sys.stderr)
+        return 2
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

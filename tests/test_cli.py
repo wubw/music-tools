@@ -68,3 +68,44 @@ def test_validate_input_valid():
     result = validate_input(Path("tests/fixtures/test.mp3"))
 
     assert result is None  # None means valid
+
+
+def test_main_success(capsys):
+    from separate_vocals.cli import main
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        exit_code = main([
+            "tests/fixtures/test.mp3",
+            "-o", tmpdir,
+            "-v"
+        ])
+
+        assert exit_code == 0
+        assert Path(tmpdir, "test_vocals.wav").exists()
+        assert Path(tmpdir, "test_instrumental.wav").exists()
+
+
+def test_main_file_not_found(capsys):
+    from separate_vocals.cli import main
+
+    exit_code = main(["nonexistent.mp3"])
+
+    assert exit_code == 1
+    captured = capsys.readouterr()
+    assert "not found" in captured.err.lower()
+
+
+def test_main_not_mp3(capsys):
+    from separate_vocals.cli import main
+
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        f.write(b"fake")
+        path = f.name
+
+    try:
+        exit_code = main([path])
+        assert exit_code == 1
+        captured = capsys.readouterr()
+        assert "mp3" in captured.err.lower()
+    finally:
+        Path(path).unlink()
