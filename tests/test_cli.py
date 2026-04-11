@@ -1,5 +1,6 @@
 import pytest
 import tempfile
+import subprocess
 from pathlib import Path
 
 
@@ -109,3 +110,40 @@ def test_main_not_mp3(capsys):
         assert "mp3" in captured.err.lower()
     finally:
         Path(path).unlink()
+
+
+def test_cli_end_to_end():
+    """Test the CLI as an installed command."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        result = subprocess.run(
+            [
+                "separate-vocals",
+                "tests/fixtures/test.mp3",
+                "-o", tmpdir,
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+        assert result.returncode == 0
+        assert Path(tmpdir, "test_vocals.wav").exists()
+        assert Path(tmpdir, "test_instrumental.wav").exists()
+
+
+def test_cli_vocals_only():
+    """Test --vocals-only flag."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        result = subprocess.run(
+            [
+                "separate-vocals",
+                "tests/fixtures/test.mp3",
+                "-o", tmpdir,
+                "--vocals-only",
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+        assert result.returncode == 0
+        assert Path(tmpdir, "test_vocals.wav").exists()
+        assert not Path(tmpdir, "test_instrumental.wav").exists()
