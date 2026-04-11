@@ -5,6 +5,24 @@ import sys
 from pathlib import Path
 
 
+def validate_input(input_path: Path) -> str | None:
+    """Validate input file.
+
+    Args:
+        input_path: Path to input file
+
+    Returns:
+        Error message if invalid, None if valid
+    """
+    if not input_path.exists():
+        return f"File not found: {input_path}"
+
+    if input_path.suffix.lower() != ".mp3":
+        return f"Not an MP3 file: {input_path} (expected .mp3 extension)"
+
+    return None
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments.
 
