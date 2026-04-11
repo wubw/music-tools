@@ -91,3 +91,42 @@ def save_audio(audio: torch.Tensor, output_path: Path) -> None:
     # Convert tensor to numpy and transpose from (channels, samples) to (samples, channels)
     audio_np = audio.cpu().numpy().T
     sf.write(str(output_path), audio_np, 44100)
+
+
+def process_file(
+    input_path: Path,
+    output_dir: Path,
+    vocals_only: bool = False,
+    instrumental_only: bool = False,
+    verbose: bool = False,
+) -> None:
+    """Process an MP3 file and save separated tracks.
+
+    Args:
+        input_path: Path to input MP3 file
+        output_dir: Directory to save output files
+        vocals_only: Only save vocals track
+        instrumental_only: Only save instrumental track
+        verbose: Print progress info
+    """
+    stem = input_path.stem
+
+    if verbose:
+        print(f"Loading {input_path}...")
+
+    vocals, instrumental = separate(input_path)
+
+    if verbose:
+        print("Separation complete. Saving files...")
+
+    if not instrumental_only:
+        vocals_path = output_dir / f"{stem}_vocals.wav"
+        save_audio(vocals, vocals_path)
+        if verbose:
+            print(f"Saved: {vocals_path}")
+
+    if not vocals_only:
+        instrumental_path = output_dir / f"{stem}_instrumental.wav"
+        save_audio(instrumental, instrumental_path)
+        if verbose:
+            print(f"Saved: {instrumental_path}")

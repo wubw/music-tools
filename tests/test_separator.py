@@ -53,3 +53,54 @@ def test_save_audio_creates_wav_file():
         loaded = torch.from_numpy(loaded_np.T).float()
         assert loaded_sr == 44100
         assert loaded.shape == audio.shape
+
+
+def test_process_file_creates_vocal_and_instrumental_files():
+    from separate_vocals.separator import process_file
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_dir = Path(tmpdir)
+
+        process_file(
+            input_path=Path("tests/fixtures/test.mp3"),
+            output_dir=output_dir,
+            vocals_only=False,
+            instrumental_only=False,
+        )
+
+        assert (output_dir / "test_vocals.wav").exists()
+        assert (output_dir / "test_instrumental.wav").exists()
+
+
+def test_process_file_vocals_only():
+    from separate_vocals.separator import process_file
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_dir = Path(tmpdir)
+
+        process_file(
+            input_path=Path("tests/fixtures/test.mp3"),
+            output_dir=output_dir,
+            vocals_only=True,
+            instrumental_only=False,
+        )
+
+        assert (output_dir / "test_vocals.wav").exists()
+        assert not (output_dir / "test_instrumental.wav").exists()
+
+
+def test_process_file_instrumental_only():
+    from separate_vocals.separator import process_file
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_dir = Path(tmpdir)
+
+        process_file(
+            input_path=Path("tests/fixtures/test.mp3"),
+            output_dir=output_dir,
+            vocals_only=False,
+            instrumental_only=True,
+        )
+
+        assert not (output_dir / "test_vocals.wav").exists()
+        assert (output_dir / "test_instrumental.wav").exists()
