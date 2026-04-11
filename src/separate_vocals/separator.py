@@ -78,3 +78,16 @@ def separate(file_path: Path) -> tuple[torch.Tensor, torch.Tensor]:
     instrumental = drums + bass + other
 
     return vocals, instrumental
+
+
+def save_audio(audio: torch.Tensor, output_path: Path) -> None:
+    """Save audio tensor to WAV file.
+
+    Args:
+        audio: Audio tensor (channels, samples)
+        output_path: Path to save WAV file
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # Convert tensor to numpy and transpose from (channels, samples) to (samples, channels)
+    audio_np = audio.cpu().numpy().T
+    sf.write(str(output_path), audio_np, 44100)
