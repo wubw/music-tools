@@ -2,11 +2,13 @@
 
 from pathlib import Path
 
+import numpy as np
 import soundfile as sf
 import torch
 import torchaudio
 from demucs.pretrained import get_model
 from demucs.apply import apply_model
+from pydub import AudioSegment
 
 
 def load_audio(file_path: Path) -> tuple[torch.Tensor, int]:
@@ -24,10 +26,15 @@ def load_audio(file_path: Path) -> tuple[torch.Tensor, int]:
     if not file_path.exists():
         raise FileNotFoundError(f"Audio file not found: {file_path}")
 
-    # Load audio using soundfile
-    audio_data, sr = sf.read(str(file_path), always_2d=True)
-    # Convert to tensor and transpose to [channels, samples]
-    audio = torch.from_numpy(audio_data.T).float()
+    # Load MP3 using pydub (wraps ffmpeg, handles MP3 reliably)
+    audio_seg = AudioSegment.from_mp3(str(file_path))
+    sr = audio_seg.frame_rate
+    samples = np.array(audio_seg.get_array_of_samples(), dtype=np.float32)
+    # Normalize from int16 range to [-1.0, 1.0]
+    samples = samples / 32768.0
+    # Reshape to (samples, channels) then transpose to (channels, samples)
+    samples = samples.reshape(-1, audio_seg.channels)
+    audio = torch.from_numpy(samples.T)
 
     # Ensure stereo
     if audio.shape[0] == 1:
