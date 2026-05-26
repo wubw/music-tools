@@ -15,7 +15,6 @@ dependencies = [
     "mutagen>=1.45.0",
     "numpy>=1.20.0",
     "scipy>=1.7.0",
-    "PyMuPDF>=1.23.0",
 ]
 
 [project.optional-dependencies]
@@ -26,7 +25,6 @@ dev = [
 [project.scripts]
 separate-vocals = "separate_vocals.cli:main"
 analyze-mp3 = "analyze_mp3.cli:main"
-analyze-ebook = "analyze_ebook.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
